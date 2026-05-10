@@ -1,0 +1,664 @@
+‎<!DOCTYPE html>
+‎<html lang="id">
+‎<head>
+‎    <meta charset="UTF-8">
+‎    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+‎    <title>AI Store Pro - Black & White</title>
+‎    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+‎    <style>
+‎        * {
+‎            margin: 0;
+‎            padding: 0;
+‎            box-sizing: border-box;
+‎        }
+‎
+‎        :root {
+‎            --bg-primary: #0a0a0a;
+‎            --bg-secondary: #1a1a1a;
+‎            --glass-bg: rgba(255,255,255,0.05);
+‎            --glass-border: rgba(255,255,255,0.1);
+‎            --text-primary: #ffffff;
+‎            --text-secondary: #b0b0b0;
+‎            --accent: #00ff88;
+‎            --accent-hover: #00cc6a;
+‎        }
+‎
+‎        body {
+‎            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+‎            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+‎            color: var(--text-primary);
+‎            height: 100vh;
+‎            overflow: hidden;
+‎            position: relative;
+‎        }
+‎
+‎        body::before {
+‎            content: '';
+‎            position: fixed;
+‎            top: 0;
+‎            left: 0;
+‎            width: 100%;
+‎            height: 100%;
+‎            background: 
+‎                radial-gradient(circle at 20% 50%, rgba(0,255,136,0.1) 0%, transparent 50%),
+‎                radial-gradient(circle at 80% 20%, rgba(255,255,255,0.05) 0%, transparent 50%);
+‎            animation: float 20s ease-in-out infinite;
+‎            z-index: -1;
+‎        }
+‎
+‎        @keyframes float {
+‎            0%, 100% { transform: translateY(0) rotate(0deg); }
+‎            50% { transform: translateY(-20px) rotate(1deg); }
+‎        }
+‎
+‎        /* Sidebar */
+‎        .sidebar {
+‎            position: fixed;
+‎            left: 0;
+‎            top: 0;
+‎            width: 280px;
+‎            height: 100vh;
+‎            background: var(--glass-bg);
+‎            backdrop-filter: blur(25px);
+‎            border-right: 1px solid var(--glass-border);
+‎            padding: 30px 0;
+‎            z-index: 1000;
+‎            transition: all 0.3s ease;
+‎        }
+‎
+‎        .logo {
+‎            padding: 0 30px 40px;
+‎            font-size: 28px;
+‎            font-weight: 800;
+‎            background: linear-gradient(135deg, var(--text-primary) 0%, #e0e0e0 100%);
+‎            -webkit-background-clip: text;
+‎            -webkit-text-fill-color: transparent;
+‎            background-clip: text;
+‎            text-align: center;
+‎        }
+‎
+‎        .nav-menu {
+‎            list-style: none;
+‎        }
+‎
+‎        .nav-item {
+‎            padding: 15px 30px;
+‎            color: var(--text-secondary);
+‎            text-decoration: none;
+‎            display: flex;
+‎            align-items: center;
+‎            gap: 15px;
+‎            transition: all 0.3s ease;
+‎            border-left: 3px solid transparent;
+‎            margin: 5px 0;
+‎            cursor: pointer;
+‎        }
+‎
+‎        .nav-item:hover, .nav-item.active {
+‎            color: var(--text-primary);
+‎            background: rgba(255,255,255,0.08);
+‎            border-left-color: var(--accent);
+‎        }
+‎
+‎        /* Main Content */
+‎        .main-content {
+‎            margin-left: 280px;
+‎            height: 100vh;
+‎            display: flex;
+‎            flex-direction: column;
+‎            transition: all 0.3s ease;
+‎        }
+‎
+‎        /* Header */
+‎        .header {
+‎            padding: 20px 40px;
+‎            background: var(--glass-bg);
+‎            backdrop-filter: blur(20px);
+‎            border-bottom: 1px solid var(--glass-border);
+‎            display: flex;
+‎            justify-content: space-between;
+‎            align-items: center;
+‎        }
+‎
+‎        .page-title {
+‎            font-size: 28px;
+‎            font-weight: 700;
+‎        }
+‎
+‎        .header-actions {
+‎            display: flex;
+‎            gap: 15px;
+‎            align-items: center;
+‎        }
+‎
+‎        .btn {
+‎            padding: 12px 24px;
+‎            border: 1px solid var(--glass-border);
+‎            background: var(--glass-bg);
+‎            color: var(--text-primary);
+‎            border-radius: 25px;
+‎            cursor: pointer;
+‎            transition: all 0.3s ease;
+‎            backdrop-filter: blur(10px);
+‎            font-weight: 500;
+‎        }
+‎
+‎        .btn-primary {
+‎            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+‎            color: #000;
+‎            border: none;
+‎        }
+‎
+‎        .btn:hover {
+‎            transform: translateY(-2px);
+‎            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+‎        }
+‎
+‎        /* Content Area */
+‎        .content-area {
+‎            flex: 1;
+‎            padding: 40px;
+‎            overflow-y: auto;
+‎        }
+‎
+‎        /* Products Grid */
+‎        .products-grid {
+‎            display: grid;
+‎            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+‎            gap: 30px;
+‎            margin-bottom: 40px;
+‎        }
+‎
+‎        .product-card {
+‎            background: var(--glass-bg);
+‎            backdrop-filter: blur(20px);
+‎            border: 1px solid var(--glass-border);
+‎            border-radius: 20px;
+‎            padding: 25px;
+‎            transition: all 0.3s ease;
+‎            cursor: pointer;
+‎            position: relative;
+‎            overflow: hidden;
+‎        }
+‎
+‎        .product-card:hover {
+‎            transform: translateY(-10px);
+‎            box-shadow: 0 25px 50px rgba(0,255,136,0.2);
+‎            border-color: var(--accent);
+‎        }
+‎
+‎        .product-image {
+‎            width: 100%;
+‎            height: 200px;
+‎            background: linear-gradient(135deg, #333 0%, #555 100%);
+‎            border-radius: 15px;
+‎            margin-bottom: 20px;
+‎            display: flex;
+‎            align-items: center;
+‎            justify-content: center;
+‎            font-size: 48px;
+‎        }
+‎
+‎        .product-title {
+‎            font-size: 20px;
+‎            font-weight: 600;
+‎            margin-bottom: 10px;
+‎        }
+‎
+‎        .product-price {
+‎            font-size: 24px;
+‎            font-weight: 800;
+‎            color: var(--accent);
+‎            margin-bottom: 15px;
+‎        }
+‎
+‎        .product-stock {
+‎            color: var(--text-secondary);
+‎            font-size: 14px;
+‎            margin-bottom: 15px;
+‎        }
+‎
+‎        /* AI Chat Widget */
+‎        .ai-widget {
+‎            position: fixed;
+‎            bottom: 40px;
+‎            right: 40px;
+‎            width: 400px;
+‎            height: 500px;
+‎            background: var(--glass-bg);
+‎            backdrop-filter: blur(25px);
+‎            border: 1px solid var(--glass-border);
+‎            border-radius: 25px;
+‎            z-index: 999;
+‎            display: none;
+‎            flex-direction: column;
+‎        }
+‎
+‎        .ai-widget.active {
+‎            display: flex;
+‎        }
+‎
+‎        .ai-header {
+‎            padding: 20px 25px;
+‎            border-bottom: 1px solid var(--glass-border);
+‎            display: flex;
+‎            justify-content: space-between;
+‎            align-items: center;
+‎        }
+‎
+‎        .ai-chat-area {
+‎            flex: 1;
+‎            padding: 20px;
+‎            overflow-y: auto;
+‎        }
+‎
+‎        .ai-message {
+‎            margin-bottom: 15px;
+‎            padding: 12px 16px;
+‎            border-radius: 18px;
+‎            max-width: 85%;
+‎            font-size: 14px;
+‎        }
+‎
+‎        .ai-message.user {
+‎            background: rgba(0,255,136,0.2);
+‎            margin-left: auto;
+‎        }
+‎
+‎        .ai-message.ai {
+‎            background: rgba(255,255,255,0.1);
+‎        }
+‎
+‎        .ai-input {
+‎            padding: 15px 20px;
+‎            border-top: 1px solid var(--glass-border);
+‎            display: flex;
+‎            gap: 10px;
+‎        }
+‎
+‎        .ai-input input {
+‎            flex: 1;
+‎            background: rgba(255,255,255,0.05);
+‎            border: 1px solid var(--glass-border);
+‎            border-radius: 20px;
+‎            padding: 12px 18px;
+‎            color: var(--text-primary);
+‎            outline: none;
+‎        }
+‎
+‎        .ai-toggle {
+‎            position: fixed;
+‎            bottom: 40px;
+‎            right: 40px;
+‎            width: 60px;
+‎            height: 60px;
+‎            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+‎            border: none;
+‎            border-radius: 50%;
+‎            color: #000;
+‎            font-size: 20px;
+‎            cursor: pointer;
+‎            z-index: 1000;
+‎            box-shadow: 0 10px 30px rgba(0,255,136,0.4);
+‎            transition: all 0.3s ease;
+‎        }
+‎
+‎        /* Face Recognition */
+‎        .face-recognition {
+‎            position: fixed;
+‎            top: 50%;
+‎            left: 50%;
+‎            transform: translate(-50%, -50%);
+‎            width: 450px;
+‎            background: var(--glass-bg);
+‎            backdrop-filter: blur(30px);
+‎            border: 1px solid var(--glass-border);
+‎            border-radius: 25px;
+‎            padding: 40px;
+‎            z-index: 2000;
+‎            display: none;
+‎            text-align: center;
+‎        }
+‎
+‎        .face-recognition.active {
+‎            display: block;
+‎            animation: modalSlideIn 0.4s ease-out;
+‎        }
+‎
+‎        @keyframes modalSlideIn {
+‎            from { opacity: 0; transform: translate(-50%, -60%); }
+‎            to { opacity: 1; transform: translate(-50%, -50%); }
+‎        }
+‎
+‎        .face-video {
+‎            width: 100%;
+‎            max-width: 300px;
+‎            height: 200px;
+‎            background: #222;
+‎            border-radius: 15px;
+‎            margin: 20px auto;
+‎            display: flex;
+‎            align-items: center;
+‎            justify-content: center;
+‎            font-size: 48px;
+‎            color: var(--text-secondary);
+‎        }
+‎
+‎        .face-status {
+‎            font-size: 18px;
+‎            font-weight: 600;
+‎            margin: 20px 0;
+‎            min-height: 25px;
+‎        }
+‎
+‎        .owner-verified {
+‎            color: var(--accent);
+‎        }
+‎
+‎        /* Responsive */
+‎        @media (max-width: 768px) {
+‎            .sidebar { width: 80px; }
+‎            .main-content { margin-left: 80px; }
+‎            .ai-widget { width: 90vw; right: 5vw; }
+‎            .products-grid { grid-template-columns: 1fr; }
+‎        }
+‎
+‎        /* Scrollbar */
+‎        ::-webkit-scrollbar {
+‎            width: 8px;
+‎        }
+‎
+‎        ::-webkit-scrollbar-track {
+‎            background: rgba(255,255,255,0.02);
+‎        }
+‎
+‎        ::-webkit-scrollbar-thumb {
+‎            background: rgba(255,255,255,0.2);
+‎            border-radius: 4px;
+‎        }
+‎    </style>
+‎</head>
+‎<body>
+‎    <!-- Sidebar Navigation -->
+‎    <div class="sidebar">
+‎        <div class="logo">🛒 AI Store Pro</div>
+‎        <ul class="nav-menu">
+‎            <li class="nav-item active" data-page="store">
+‎                <i class="fas fa-store"></i>
+‎                <span>Store</span>
+‎            </li>
+‎            <li class="nav-item" data-page="analytics">
+‎                <i class="fas fa-chart-line"></i>
+‎                <span>Analytics</span>
+‎            </li>
+‎            <li class="nav-item" data-page="owner">
+‎                <i class="fas fa-user-shield"></i>
+‎                <span>Owner Mode</span>
+‎            </li>
+‎        </ul>
+‎    </div>
+‎
+‎    <!-- Main Content -->
+‎    <div class="main-content">
+‎        <div class="header">
+‎            <div class="page-title" id="pageTitle">Online Store</div>
+‎            <div class="header-actions">
+‎                <button class="btn" onclick="toggleAI()">AI Assistant</button>
+‎                <button class="btn btn-primary" onclick="verifyOwner()">Owner Login</button>
+‎            </div>
+‎        </div>
+‎
+‎        <div class="content-area">
+‎            <!-- Store Page (Default) -->
+‎            <div id="storePage">
+‎                <h1 style="font-size: 36px; margin-bottom: 30px;">Featured Products</h1>
+‎                <div class="products-grid" id="productsGrid">
+‎                    <!-- Products akan di-generate oleh JS -->
+‎                </div>
+‎            </div>
+‎
+‎            <!-- Analytics Page -->
+‎            <div id="analyticsPage" style="display: none;">
+‎                <h1 style="font-size: 36px; margin-bottom: 30px;">Store Analytics</h1>
+‎                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+‎                    <div class="product-card">
+‎                        <div style="font-size: 48px; margin-bottom: 20px;">📈</div>
+‎                        <div style="font-size: 36px; color: var(--accent); font-weight: 800;">Rp 45.2M</div>
+‎                        <div style="color: var(--text-secondary);">Total Revenue</div>
+‎                    </div>
+‎                    <div class="product-card">
+‎                        <div style="font-size: 48px; margin-bottom: 20px;">🛒</div>
+‎                        <div style="font-size: 36px; color: var(--accent); font-weight: 800;">1,247</div>
+‎                        <div style="color: var(--text-secondary);">Total Orders</div>
+‎                    </div>
+‎                </div>
+‎            </div>
+‎
+‎            <!-- Owner Page -->
+‎            <div id="ownerPage" style="display: none;">
+‎                <h1 style="font-size: 36px; margin-bottom: 30px;">Owner Dashboard</h1>
+‎                <div style="background: var(--glass-bg); padding: 30px; border-radius: 20px; border: 1px solid var(--glass-border);">
+‎                    <div style="font-size: 24px; margin-bottom: 20px;">✅ Owner Verified</div>
+‎                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+‎                        <button class="btn btn-primary" style="width: 100%; padding: 20px;">Tambah Produk</button>
+‎                        <button class="btn btn-primary" style="width: 100%; padding: 20px;">Lihat Stok</button>
+‎                        <button class="btn btn-primary" style="width: 100%; padding: 20px;">Kelola Pesanan</button>
+‎                    </div>
+‎                </div>
+‎            </div>
+‎        </div>
+‎    </div>
+‎
+‎    <!-- AI Chat Widget -->
+‎    <button class="ai-toggle" onclick="toggleAI()" id="aiToggle">
+‎        <i class="fas fa-robot"></i>
+‎    </button>
+‎    <div class="ai-widget" id="aiWidget">
+‎        <div class="ai-header">
+‎            <div style="display: flex; align-items: center; gap: 10px;">
+‎                <div style="width: 35px; height: 35px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px;">🤖</div>
+‎                <div>AI Store Assistant</div>
+‎            </div>
+‎            <button onclick="toggleAI()" style="background: none; border: none; color: var(--text-secondary); font-size: 18px; cursor: pointer;">×</button>
+‎        </div>
+‎        <div class="ai-chat-area" id="aiChatArea">
+‎            <div class="ai-message ai">Halo! Saya AI Assistant toko Anda. Ada yang bisa saya bantu?</div>
+‎        </div>
+‎        <div class="ai-input">
+‎            <input type="text" id="aiInput" placeholder="Ketik pesan..." onkeypress="handleAIEnter(event)">
+‎            <button onclick="sendAI()" style="width: 40px; height: 40px; border-radius: 50%; background: var(--accent); border: none; color: #000; cursor: pointer;">
+‎                <i class="fas fa-paper-plane"></i>
+‎            </button>
+‎        </div>
+‎    </div>
+‎
+‎    <!-- Face Recognition Modal -->
+‎    <div class="face-recognition" id="faceModal">
+‎        <div style="font-size: 28px; font-weight: 700; margin-bottom: 20px;">Owner Verification</div>
+‎        <div class="face-video" id="faceVideo">
+‎            <i class="fas fa-video" id="faceIcon"></i>
+‎        </div>
+‎        <div class="face-status" id="faceStatus">Memindai wajah...</div>
+‎        <div style="display: flex; gap: 15px; justify-content: center; margin-top: 30px;">
+‎            <button class="btn" onclick="closeFaceModal()">Batal</button>
+‎            <button class="btn btn-primary" onclick="simulateOwnerVerification()">Verifikasi Manual</button>
+‎        </div>
+‎    </div>
+‎
+‎    <script>
+‎        // Global State
+‎        let currentPage = 'store';
+‎        let isOwnerVerified = false;
+‎        let aiResponses = [
+‎            "Produk terlaris hari ini adalah iPhone 15 Pro Max!",
+‎            "Stok laptop gaming tinggal 3 unit. Perlu restock?",
+‎            "Penjualan hari ini naik 25% dari kemarin. Bagus!",
+‎            "Ada pelanggan baru yang bertanya tentang headphone Sony.",
+‎            "Rekomendasi: Tambah promo untuk iPad Air.",
+‎            "Total revenue bulan ini Rp 45.2 juta. Target tercapai!",
+‎            "Low stock alert: Nike Air Jordan (2 unit tersisa)."
+‎        ];
+‎
+‎        // Initialize App
+‎        document.addEventListener('DOMContentLoaded', function() {
+‎            generateProducts();
+‎            setupNavigation();
+‎            initFaceDetection();
+‎        });
+‎
+‎        // Navigation
+‎        function setupNavigation() {
+‎            document.querySelectorAll('.nav-item').forEach(item => {
+‎                item.addEventListener('click', function() {
+‎                    const page = this.dataset.page;
+‎                    switchPage(page);
+‎                });
+‎            });
+‎        }
+‎
+‎        function switchPage(page) {
+‎            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+‎            document.querySelector(`[data-page="${page}"]`).classList.add('active');
+‎            
+‎            document.querySelectorAll('[id$="Page"]').forEach(el => el.style.display = 'none');
+‎            document.getElementById(page + 'Page').style.display = 'block';
+‎            document.getElementById('pageTitle').textContent = page === 'store' ? 'Online Store' : 
+‎                                                             page === 'analytics' ? 'Store Analytics' : 'Owner Dashboard';
+‎            currentPage = page;
+‎        }
+‎
+‎        // Generate Products
+‎        function generateProducts() {
+‎            const products = [
+‎                { name: 'iPhone 15 Pro Max', price: 'Rp 24.999.000', stock: 5, icon: '📱' },
+‎                { name: 'MacBook Pro M3', price: 'Rp 32.999.000', stock: 3, icon: '💻' },
+‎                { name: 'AirPods Pro 2', price: 'Rp 4.299.000', stock: 12, icon: '🎧' },
+‎                { name: 'iPad Air M2', price: 'Rp 12.999.000', stock: 8, icon: '📱' },
+‎                { name: 'Apple Watch Ultra', price: 'Rp 9.999.000', stock: 6, icon: '⌚' },
+‎                { name: 'Nike Air Jordan 1', price: 'Rp 2.499.000', stock: 2, icon: '👟' }
+‎            ];
+‎
+‎            const grid = document.getElementById('productsGrid');
+‎            grid.innerHTML = '';
+‎            products.forEach(product => {
+‎                const card = document.createElement('div');
+‎                card.className = 'product-card';
+‎                card.onclick = () => alert(`Pesan ${product.name}\nHarga: ${product.price}`);
+‎                card.innerHTML = `
+‎                    <div class="product-image">${product.icon}</div>
+‎                    <div class="product-title">${product.name}</div>
+‎                    <div class="product-price">${product.price}</div>
+‎                    <div class="product-stock">Stok: ${product.stock} unit</div>
+‎                `;
+‎                grid.appendChild(card);
+‎            });
+‎        }
+‎
+‎        // AI Chat Functions
+‎        function toggleAI() {
+‎            const widget = document.getElementById('aiWidget');
+‎            const toggle = document.getElementById('aiToggle');
+‎            widget.classList.toggle('active');
+‎            toggle.style.display = widget.classList.contains('active') ? 'none' : 'block';
+‎        }
+‎
+‎        function sendAI() {
+‎            const input = document.getElementById('aiInput');
+‎            const chatArea = document.getElementById('aiChatArea');
+‎            const message = input.value.trim();
+‎            
+‎            if (!message) return;
+‎            
+‎            // Add user message
+‎            const userMsg = document.createElement('div');
+‎            userMsg.className = 'ai-message user';
+‎            userMsg.textContent = message;
+‎            chatArea.appendChild(userMsg);
+‎            
+‎            // Clear input
+‎            input.value = '';
+‎            
+‎            // Simulate AI typing
+‎            setTimeout(() => {
+‎                const aiMsg = document.createElement('div');
+‎                aiMsg.className = 'ai-message ai';
+‎                aiMsg.textContent = aiResponses[Math.floor(Math.random() * aiResponses.length)];
+‎                chatArea.appendChild(aiMsg);
+‎                chatArea.scrollTop = chatArea.scrollHeight;
+‎            }, 800);
+‎            
+‎            chatArea.scrollTop = chatArea.scrollHeight;
+‎        }
+‎
+‎        function handleAIEnter(event) {
+‎            if (event.key === 'Enter') {
+‎                sendAI();
+‎            }
+‎        }
+‎
+‎        // Face Recognition (Simulated - Works in all browsers)
+‎        let faceStream = null;
+‎        function initFaceDetection() {
+‎            // Modern browser face detection simulation
+‎            if ('mediaDevices' in navigator && 'getUserMedia' in navigator.mediaDevices) {
+‎                console.log('Face detection ready');
+‎            }
+‎        }
+‎
+‎        function verifyOwner() {
+‎            document.getElementById('faceModal').classList.add('active');
+‎            simulateFaceDetection();
+‎        }
+‎
+‎        function closeFaceModal() {
+‎            document.getElementById('faceModal').classList.remove('active');
+‎            if (faceStream) {
+‎                faceStream.getTracks().forEach(track => track.stop());
+‎            }
+‎        }
+‎
+‎        function simulateFaceDetection() {
+‎            const status = document.getElementById('faceStatus');
+‎            const video = document.getElementById('faceVideo');
+‎            const icon = document.getElementById('faceIcon');
+‎            
+‎            status.textContent = 'Memindai wajah...';
+‎            status.className = 'face-status';
+‎            
+‎            // Simulate scanning process
+‎            setTimeout(() => {
+‎                status.textContent = 'Wajah terdeteksi!';
+‎                status.className = 'face-status';
+‎                
+‎                setTimeout(() => {
+‎                    status.innerHTML = '✅ <span class="owner-verified">Owner Terverifikasi!</span>';
+‎                    status.className = 'face-status owner-verified';
+‎                    icon.style.display = 'none';
+‎                    
+‎                    setTimeout(() => {
+‎                        closeFaceModal();
+‎                        isOwnerVerified = true;
+‎                        switchPage('owner');
+‎                    }, 1500);
+‎                }, 1000);
+‎            }, 2000);
+‎        }
+‎
+‎        function simulateOwnerVerification() {
+‎            document.getElementById('faceStatus').innerHTML = '✅ <span class="owner-verified">Verifikasi berhasil!</span>';
+‎            setTimeout(() => {
+‎                closeFaceModal();
+‎                isOwnerVerified = true;
+‎                switchPage('owner');
+‎            }, 1000);
+‎        }
+‎
+‎        // Auto-hide AI widget on mobile scroll
+‎        window.addEventListener('scroll', function() {
+‎            if (window.innerWidth < 768) {
+‎                toggleAI();
+‎            }
+‎        });
+‎    </script>
+‎</body>
+‎</html>
